@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Weather Application</title>
+
+    <style>
+        body {
+            background: lightblue;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .weather-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+
+            padding: 30px;
+            width: 320px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #222;
+            font-size: 25px;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 15px;
+
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px 25px;
+
+            background: green;
+            color: white;
+
+            border: none;
+            border-radius: 6px;
+
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: darkgreen;
+        }
+
+        .weather-info {
+            margin-top: 20px;
+        }
+
+        .weather-info p {
+            font-size: 17px;
+            margin: 10px 0;
+        }
+
+        .error {
+            color: red;
+            margin-top: 15px;
+        }
+
+        .loading {
+            color: blue;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="weather-card">
+
+        <h1>My Weather Application</h1>
+
+        <input
+            type="text"
+            id="cityInput"
+            placeholder="Enter city name"
+        >
+
+        <button onclick="getWeather()">
+            Get Weather
+        </button>
+
+        <div id="weatherResult" class="weather-info"></div>
+
+        <div id="errorMsg" class="error"></div>
+
+    </div>
+
+
+    <script>
+
+        async function getWeather() {
+
+            // Get city name
+            const city = document.getElementById('cityInput').value.trim();
+
+            // Get HTML elements
+            const weatherResult = document.getElementById('weatherResult');
+            const errorMsg = document.getElementById('errorMsg');
+
+            // Clear previous results
+            weatherResult.innerHTML = '';
+            errorMsg.textContent = '';
+
+            // Check empty input
+            if (!city) {
+                errorMsg.textContent = 'Please enter a city name.';
+                return;
+            }
+
+            // Display loading message
+            weatherResult.innerHTML =
+                '<p class="loading">Loading weather...</p>';
+
+            // Enter your API key here
+            const apiKey = '0cc63c48f276d566e9f912c985294104';
+
+            // Create API URL
+            const url =
+                `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric`;
+
+            try {
+
+                // Fetch weather information
+                const response = await fetch(url);
+
+                // Check response
+                if (!response.ok) {
+
+                    if (response.status === 404) {
+                        throw new Error('City not found!');
+                    }
+
+                    if (response.status === 401) {
+                        throw new Error('Invalid API key!');
+                    }
+
+                    throw new Error('Unable to fetch weather information.');
+                }
+
+                // Convert response into JSON
+                const data = await response.json();
+
+                // Display weather information
+                weatherResult.innerHTML = `
+
+                    <h2>${data.name}, ${data.sys.country}</h2>
+
+                    <p>
+                        <strong>Temperature:</strong>
+                        ${data.main.temp} °C
+                    </p>
+
+                    <p>
+                        <strong>Humidity:</strong>
+                        ${data.main.humidity}%
+                    </p>
+
+                    <p>
+                        <strong>Condition:</strong>
+                        ${data.weather[0].description}
+                    </p>
+
+                `;
+
+            }
+
+            catch (error) {
+
+                weatherResult.innerHTML = '';
+                errorMsg.textContent = error.message;
+
+            }
+
+        }
+
+
+        // Search using Enter key
+        document.getElementById('cityInput')
+            .addEventListener('keydown', function(event) {
+
+                if (event.key === 'Enter') {
+                    getWeather();
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>
